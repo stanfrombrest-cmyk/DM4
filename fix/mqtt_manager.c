@@ -3,7 +3,7 @@
 #include "mqtt_client.h"
 #include "nvs.h"
 #include "cJSON.h"
-#include "mcp4728.h"
+#include "channel_manager.h"   // <-- ЭТАП 2: запись яркости через менеджер каналов
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -348,15 +348,10 @@ static void mqtt_event_handler(void *arg, esp_event_base_t event_base,
 
         if (new_brightness >= 0.0f) {
             if (new_brightness > 100.0f) new_brightness = 100.0f;
-            esp_err_t err = mcp4728_set_voltage_percent(I2C_NUM_0, (mcp4728_channel_t)ch, new_brightness);
-            ESP_LOGI(TAG, "Setting CH%d to %.1f%% (err=%s)", ch, new_brightness, esp_err_to_name(err));
-            if (s_status) {
-                s_status->brightness[ch] = new_brightness;
-            }
-            // ИСПРАВЛЕНО: не публикуем 16 сообщений прямо из event handler —
-            // это делал mqtt_manager_publish_status() внутри MQTT-таска.
-            // Статус всё равно уходит из status_update_task каждые 2 секунды,
-            // а при qos 0 + retain HA получает актуальное значение сразу.
+            // ЭТАП 2: запись через channel_manager — фейд, статус,
+            // MQTT state/brightness публикует сам менеджер каналов
+            channel_set_level(ch, new_brightness, CH_SRC_MQTT);
+            ESP_LOGI(TAG, "Setting CH%d to %.1f%% (mqtt)", ch, new_brightness);
         }
     }
 }
@@ -580,4 +575,28 @@ void mqtt_manager_publish_status(const dm4_status_t *status)
 bool mqtt_manager_is_enabled(void)
 {
     return s_settings.enabled;
+}
+
+// ==============================================
+// ЭТАП 2: публикация состояния ОДНОГО канала.
+// Вызывается channel_manager'ом при изменении яркости
+// (быстрее, чем полный publish_status раз в 2 с).
+// ==============================================
+void mqtt_manager_publish_channel_state(int ch, float brightness)
+{
+    if (!s_client || ch < 0 || ch > 3) return;
+
+    char topic[128];
+
+    snprintf(topic, sizeof(topic), "homeassistant/light/%s/ch%d/state", s_device_id, ch + 1);
+    const char *state = (brightness > 0) ? "ON" : "OFF";
+    esp_mqtt_client_publish(s_client, topic, state, 0, 0, 1);
+
+    snprintf(topic, sizeof(topic), "homeassistant/light/%s/ch%d/brightness", s_device_id, ch + 1);
+    int b = (int)(brightness * 2.55f);
+    if (b > 255) b = 255;
+    if (b < 0) b = 0;
+    char bs[8];
+    snprintf(bs, sizeof(bs), "%d", b);
+    esp_mqtt_client_publish(s_client, topic, bs, 0, 0, 1);
 }
