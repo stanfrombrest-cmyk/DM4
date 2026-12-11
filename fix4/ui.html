@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang='ru'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>KinCony DM4</title>
+<style>
+:root{--bg:#171c22;--card:#1f2730;--card2:#242e39;--line:#313d4a;--txt:#dfe7ee;--mut:#8b9bab;--acc:#3fa9f5;--ok:#57c25e;--warn:#f5a623;--err:#ef5350;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;padding-bottom:70px}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(23,28,34,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:16px}
+.brand small{color:var(--mut);font-weight:400;margin-left:6px}
+.chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--mut);white-space:nowrap}
+.chip b{color:var(--txt);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--err);vertical-align:middle}
+.dot.on{background:var(--ok)}
+.tabs{display:flex;gap:4px;padding:10px 14px 0;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.tab{background:none;border:1px solid transparent;color:var(--mut);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+.tab:hover{color:var(--txt)}
+.tab.act{background:var(--card);border-color:var(--line);color:var(--acc);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:14px}
+section{display:none}
+section.act{display:block}
+h2{font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:760px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chname{font-weight:700;font-size:16px;width:64px}
+.chval{font-size:26px;font-weight:700;color:var(--acc);min-width:78px;text-align:right}
+.slider{flex:1;min-width:140px;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:#39434f;outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid #0d1117;cursor:pointer}
+.slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid #0d1117;cursor:pointer}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover{color:#fff;filter:brightness(1.1)}
+.btn.dan{color:var(--err)}
+.btn.dan:hover{border-color:var(--err)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
+.b-ok{background:rgba(87,194,94,.15);color:var(--ok)}
+.b-warn{background:rgba(245,166,35,.15);color:var(--warn)}
+.b-err{background:rgba(239,83,80,.18);color:var(--err)}
+.b-mut{background:rgba(139,155,171,.15);color:var(--mut)}
+.bar{height:8px;background:#39434f;border-radius:4px;overflow:hidden;flex:1;min-width:100px}
+.bar>i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
+.bar>i.inv{background:var(--warn)}
+.kv{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv span:first-child{color:var(--mut)}
+input[type=text],input[type=number],input[type=password],select{background:#12171d;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 10px;font-size:13px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--acc)}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);cursor:pointer}
+.chk input{width:auto}
+.field{margin-bottom:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{color:var(--mut);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:7px 8px;border-bottom:1px solid rgba(49,61,74,.5);vertical-align:middle}
+.tbl select,.tbl input{min-width:110px}
+.tblwrap{overflow-x:auto}
+.tbl{min-width:520px}
+.evhead{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.mono{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace}
+.hint{color:var(--mut);font-size:12px;margin-top:6px}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.airow{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(49,61,74,.5)}
+.airow:last-child{border-bottom:none}
+.airow .v{font-size:20px;font-weight:700;color:var(--acc)}
+.airow .v small{font-size:12px;color:var(--mut);font-weight:400;margin-left:3px}
+.btnrow{display:grid;grid-template-columns:74px 40px 1fr 90px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(49,61,74,.5)}
+.btnrow:last-child{border-bottom:none}
+.pdot{width:14px;height:14px;border-radius:50%;background:#39434f;display:inline-block;transition:background .15s}
+.pdot.on{background:var(--ok);box-shadow:0 0 8px rgba(87,194,94,.7)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0d1117;border:1px solid var(--line);color:var(--txt);padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;z-index:99;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#toast.show{opacity:1}
+#toast.err{border-color:var(--err);color:var(--err)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:30px 14px;overflow:auto}
+.modal.show{display:flex}
+.modal .card{max-width:560px;width:100%;margin:0}
+.empty{color:var(--mut);text-align:center;padding:24px 0}
+.rule{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rule .desc{flex:1;min-width:220px}
+.switch{position:relative;width:36px;height:20px;flex:none}
+.switch input{display:none}
+.switch i{position:absolute;inset:0;background:#39434f;border-radius:999px;transition:.2s;cursor:pointer}
+.switch i:before{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked+i{background:var(--ok)}
+.switch input:checked+i:before{left:19px}
+</style>
+</head>
+<body>
+<div class='topbar'>
+  <div class='brand'>DM4 <small id='devname'>KinCony 4-канальный диммер 0-10В</small></div>
+  <div class='chips'>
+    <span class='chip'><span class='dot' id='dot-net'></span><b id='net-txt'>—</b></span>
+    <span class='chip'>MQTT <span class='dot' id='dot-mqtt'></span><b id='mqtt-txt'>—</b></span>
+    <span class='chip'>IP <b id='ip-txt'>—</b></span>
+  </div>
+</div>
+<div class='tabs' id='tabs'></div>
+<main>
+  <section id='sec-ch' class='act'>
+    <div class='row' style='margin-bottom:6px'>
+      <h2 style='margin:0'>Каналы диммера</h2>
+      <span style='flex:1'></span>
+      <button class='btn dan' id='alloff'>Выключить всё</button>
+    </div>
+    <div id='chgrid' class='grid2'></div>
+    <div class='hint'>Ползунок — уровень 0-100% с плавным фейдом. 0% — выход 0В (ЦАП уходит в Power Down).</div>
+  </section>
+  <section id='sec-io'>
+    <h2>Аналоговые входы</h2>
+    <div class='card' id='io-analog'></div>
+    <h2>Кнопки / сухие контакты</h2>
+    <div class='card' id='io-buttons'></div>
+  </section>
+  <section id='sec-ai'>
+    <div class='row' style='margin-bottom:6px'>
+      <h2 style='margin:0'>Конфигурация аналоговых входов</h2>
+      <span style='flex:1'></span>
+      <button class='btn' id='ai-reset-all'>Сбросить всё к заводским</button>
+    </div>
+    <div id='ai-cards'></div>
+    <div class='hint'>Калибровка: подайте на вход нижний сигнал, нажмите «Захватить низ», затем верхний — «Захватить верх». Коэффициенты сохраняются в NVS.</div>
+  </section>
+  <section id='sec-btn'>
+    <div class='row' style='margin-bottom:6px'>
+      <h2 style='margin:0'>Назначения кнопок</h2>
+      <span style='flex:1'></span>
+      <button class='btn dan' id='btn-reset'>Заводские назначения</button>
+    </div>
+    <div class='card' id='btn-cards'></div>
+    <div class='hint'>click1..3 — серия из 1..3 нажатий (пауза до 300 мс), long — удержание от 600 мс. «Диммирование» работает при удержании и само разворачивается у краёв шкалы.</div>
+  </section>
+  <section id='sec-aut'>
+    <div class='row' style='margin-bottom:6px'>
+      <h2 style='margin:0'>Правила автоматизации</h2>
+      <span style='flex:1'></span>
+      <button class='btn pri' id='aut-add'>Добавить правило</button>
+    </div>
+    <div id='aut-list'></div>
+  </section>
+  <section id='sec-set'>
+    <h2>MQTT</h2>
+    <div class='card'>
+      <form id='f-mqtt'>
+        <div class='grid2'>
+          <div class='field'><label>&nbsp;</label><label class='chk'><input type='checkbox' id='m-en' name='mqtt_enabled'> Включить MQTT</label></div>
+          <div class='field'><label>Имя устройства</label><input type='text' id='m-name' name='device_name' maxlength='31'></div>
+          <div class='field'><label>Брокер (хост)</label><input type='text' id='m-host' name='mqtt_host'></div>
+          <div class='field'><label>Порт</label><input type='number' id='m-port' name='mqtt_port' min='1' max='65535'></div>
+          <div class='field'><label>Пользователь</label><input type='text' id='m-user' name='mqtt_user'></div>
+          <div class='field'><label>Пароль</label><input type='password' id='m-pass' name='mqtt_pass'></div>
+        </div>
+        <div class='actions'><button class='btn pri' type='submit'>Сохранить</button></div>
+        <div class='hint'>После сохранения клиент MQTT перезапускается. Имя устройства используется в топиках Home Assistant и в заголовке интерфейса.</div>
+      </form>
+    </div>
+    <h2>Wi-Fi</h2>
+    <div class='card'>
+      <form id='f-wifi'>
+        <div class='grid2'>
+          <div class='field'><label>SSID</label><input type='text' id='w-ssid' name='ssid' maxlength='31'></div>
+          <div class='field'><label>Пароль</label><input type='password' id='w-pass' name='pass' maxlength='63'></div>
+        </div>
+        <div class='actions'><button class='btn pri' type='submit'>Подключить</button></div>
+        <div class='hint'>После сохранения контроллер подключается к новой сети — IP может измениться. При активном Ethernet Wi-Fi автоматически приостанавливается.</div>
+      </form>
+    </div>
+    <h2>RS485 / Modbus</h2>
+    <div class='card'>
+      <form id='f-rs485'>
+        <div class='grid3'>
+          <div class='field'><label>Режим</label><select id='r-mode' name='mode'><option value='0'>Slave</option><option value='1'>Master</option></select></div>
+          <div class='field'><label>Скорость</label><select id='r-baud' name='baud'>
+            <option>1200</option><option>2400</option><option>4800</option><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
+          <div class='field'><label>Адрес (1-247)</label><input type='number' id='r-addr' name='addr' min='1' max='247'></div>
+          <div class='field'><label>Таймаут, мс</label><input type='number' id='r-timeout' name='timeout' min='10' max='60000'></div>
+        </div>
+        <div class='actions'><button class='btn pri' type='submit'>Сохранить</button></div>
+        <div class='hint' id='r-stat'></div>
+      </form>
+    </div>
+    <h2>Система</h2>
+    <div class='card'>
+      <div class='kv'><span>Прошивка</span><b id='s-ver'>—</b></div>
+      <div class='kv'><span>Время работы</span><b id='s-up'>—</b></div>
+      <div class='kv'><span>Свободная память</span><b id='s-heap'>—</b></div>
+      <div class='kv'><span>IP-адрес</span><b id='s-ip' class='mono'>—</b></div>
+      <div class='actions'><button class='btn dan' id='s-reboot'>Перезагрузить устройство</button></div>
+    </div>
+  </section>
+</main>
+<div class='modal' id='modal'><div class='card' id='modal-card'></div></div>
+<div id='toast'></div>
+<script>
+'use strict';
+var CH = ['A','B','C','D'];
+var POLL = null;
+var state = { status:null, ai:null, buttons:null, aut:null, dragging:[false,false,false,false], lastSend:[0,0,0,0] };
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function api(url, opts){
+  opts = opts || {};
+  if (opts.body && typeof opts.body === 'string') opts.headers = {'Content-Type':'application/json'};
+  return fetch(url, opts).then(function(r){
+    return r.text().then(function(t){
+      var d = null; try { d = t ? JSON.parse(t) : null; } catch(e){}
+      if (!r.ok) throw new Error((d && d.error) ? d.error : ('HTTP '+r.status));
+      return d;
+    });
+  });
+}
+var toastT = null;
+function toast(msg, isErr){
+  var t = $('toast'); t.textContent = msg; t.className = isErr ? 'show err' : 'show';
+  clearTimeout(toastT); toastT = setTimeout(function(){ t.className=''; }, 2600);
+}
+function fmt(v, unit){ return v.toFixed(2) + (unit ? '<small>'+esc(unit)+'</small>' : ''); }
+function uptimeStr(s){
+  var d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  return (d ? d+' д ' : '') + h + ' ч ' + m + ' мин';
+}
+
+/* ---------- вкладки ---------- */
+var TABS = [
+  {id:'ch',  name:'Каналы',      hash:'#channels',  on:pollCh},
+  {id:'io',  name:'Входы / IO',  hash:'#io',        on:pollIo, off:offIo},
+  {id:'ai',  name:'Аналоговые',  hash:'#analog',    on:loadAi, off:offAi},
+  {id:'btn', name:'Кнопки',      hash:'#buttons',   on:loadBtns, off:offBtns},
+  {id:'aut', name:'Автоматика',  hash:'#automation',on:loadAut, off:offAut},
+  {id:'set', name:'Настройки',   hash:'#settings',  on:loadSet}
+];
+function showTab(idx){
+  TABS.forEach(function(t,i){
+    $('sec-'+t.id).className = (i===idx) ? 'act' : '';
+    $('tab-'+t.id).className = (i===idx) ? 'tab act' : 'tab';
+    if (i!==idx && t.off) t.off();
+  });
+  location.hash = TABS[idx].hash;
+  TABS[idx].on();
+}
+TABS.forEach(function(t,i){
+  var b = el('button','tab',t.name); b.id = 'tab-'+t.id;
+  b.onclick = function(){ showTab(i); };
+  $('tabs').appendChild(b);
+});
+
+/* ---------- каналы ---------- */
+function buildChannels(){
+  var g = $('chgrid'); g.innerHTML='';
+  for (var i=0;i<4;i++){
+    var c = el('div','card');
+    c.innerHTML =
+      "<div class='row'><span class='chname'>Канал "+CH[i]+"</span>"+
+      "<input class='slider' type='range' min='0' max='100' step='1' value='0' id='sl-"+i+"'>"+
+      "<span class='chval' id='cv-"+i+"'>0%</span>"+
+      "<button class='btn' id='tg-"+i+"'>Вкл/Выкл</button></div>";
+    g.appendChild(c);
+    (function(i){
+      var sl = $('sl-'+i);
+      sl.addEventListener('input', function(){
+        $('cv-'+i).textContent = sl.value+'%';
+        state.dragging[i] = true;
+        var now = Date.now();
+        if (now - state.lastSend[i] > 200){ state.lastSend[i] = now; sendLevel(i, +sl.value); }
+      });
+      sl.addEventListener('change', function(){
+        state.dragging[i] = false; state.lastSend[i] = Date.now();
+        sendLevel(i, +sl.value);
+      });
+      $('tg-'+i).onclick = function(){
+        api('/api/toggle',{method:'POST',body:JSON.stringify({channel:i})})
+          .then(function(){ toast('Канал '+CH[i]+': переключено'); pollCh(); })
+          .catch(function(e){ toast(e.message, true); });
+      };
+    })(i);
+  }
+  $('alloff').onclick = function(){
+    api('/api/set_all',{method:'POST',body:JSON.stringify({value:0})})
+      .then(function(){ toast('Все каналы выключены'); pollCh(); })
+      .catch(function(e){ toast(e.message, true); });
+  };
+}
+function sendLevel(i, v){
+  api('/api/set',{method:'POST',body:JSON.stringify({channel:i,value:v})}).catch(function(e){ toast(e.message, true); });
+}
+function pollCh(){
+  api('/api/status').then(function(d){
+    state.status = d;
+    for (var i=0;i<4;i++){
+      var v = Math.round(d.brightness[i] || 0);
+      if (!state.dragging[i]){
+        if (Date.now() - state.lastSend[i] > 800) $('sl-'+i).value = v;
+        $('cv-'+i).textContent = v+'%';
+      }
+    }
+    updChips(d);
+  }).catch(function(e){ setChipsDown(e); });
+}
+
+/* ---------- статус-чипы ---------- */
+function updChips(d){
+  $('ip-txt').textContent = d.ip || '—';
+  var eth = !!d.eth, wifi = !!d.wifi;
+  $('dot-net').className = 'dot' + ((eth||wifi) ? ' on' : '');
+  $('net-txt').textContent = eth ? 'Ethernet' : (wifi ? 'Wi-Fi' : 'нет сети');
+  $('dot-mqtt').className = 'dot' + (d.mqtt ? ' on' : '');
+  $('mqtt-txt').textContent = d.mqtt ? 'онлайн' : 'оффлайн';
+  $('devname').textContent = (d.name && d.name !== 'DM4') ? d.name : 'KinCony 4-канальный диммер 0-10В';
+}
+function setChipsDown(){
+  $('dot-net').className='dot'; $('dot-mqtt').className='dot'; $('net-txt').textContent='ошибка';
+}
+
+/* ---------- IO: живые входы ---------- */
+var tIo = null;
+function pollIo(){
+  refreshAiLive(); refreshBtnsLive();
+  if (!tIo){ tIo = setInterval(function(){ refreshAiLive(); refreshBtnsLive(); }, 1000); }
+}
+function offIo(){ clearInterval(tIo); tIo = null; }
+var FAULTS = { none:'', loop_break:'ОБРЫВ ПЕТЛИ', over_range:'ПЕРЕГРУЗКА' };
+function refreshAiLive(){
+  api('/api/analog').then(function(d){
+    state.ai = d;
+    var box = $('io-analog'); box.innerHTML='';
+    d.channels.forEach(function(c){
+      var r = el('div','airow');
+      var bar = "<div class='bar'><i style='width:"+Math.max(0,Math.min(100,c.percent||0))+"%'></i></div>";
+      var badge = c.fault !== 'none' ? "<span class='badge b-err'>"+FAULTS[c.fault]+"</span>" :
+                  (c.mode==='disabled' ? "<span class='badge b-mut'>выкл</span>" : "<span class='badge b-ok'>норма</span>");
+      r.innerHTML = "<div><b>AIN"+(c.index+1)+"</b><div class='hint'>"+esc(modeName(c.mode))+"</div></div>"+
+        "<div><span class='v'>"+fmt(c.value, c.unit)+"</span> "+badge+
+        "<div class='row' style='margin-top:6px'>"+bar+"<span class='hint mono'>"+(c.raw_mv|0)+" мВ</span></div></div>"+
+        "<div class='hint'>"+(c.percent|0)+"%</div>";
+      box.appendChild(r);
+    });
+  }).catch(function(e){ $('io-analog').innerHTML = "<div class='empty'>"+esc(e.message)+"</div>"; });
+}
+function modeName(m){
+  return {disabled:'отключён', voltage:'0-5В', current:'4-20мА', resistance:'потенциометр (кОм)'}[m] || m;
+}
+function refreshBtnsLive(){
+  api('/api/buttons').then(function(d){
+    var box = $('io-buttons'); box.innerHTML='';
+    d.buttons.forEach(function(b){
+      var r = el('div','btnrow');
+      r.innerHTML = "<div><b>BTN"+(b.index+1)+"</b></div>"+
+        "<span class='pdot"+(b.pressed?' on':'')+"'></span>"+
+        "<span class='hint'>"+(b.last_event ? ('последнее событие: '+esc(b.last_event)) : 'событий нет')+"</span>"+
+        "<span class='hint mono'>"+((b.last_event_ms||0)/1000).toFixed(1)+" с</span>";
+      box.appendChild(r);
+    });
+  }).catch(function(e){ $('io-buttons').innerHTML = "<div class='empty'>"+esc(e.message)+"</div>"; });
+}
+
+/* ---------- конфиг аналоговых ---------- */
+var tAi = null;
+function loadAi(){
+  api('/api/analog').then(function(d){ buildAiCards(d); tAi = setInterval(refreshAiVals, 1500); refreshAiVals(); })
+    .catch(function(e){ $('ai-cards').innerHTML = "<div class='empty'>"+esc(e.message)+"</div>"; });
+}
+function offAi(){ clearInterval(tAi); tAi = null; }
+function buildAiCards(d){
+  var box = $('ai-cards'); box.innerHTML='';
+  d.channels.forEach(function(c,i){
+    var card = el('div','card');
+    card.innerHTML =
+      "<div class='row'><b>AIN"+(i+1)+"</b><span class='badge b-mut' id='ai-m-"+i+"'></span>"+
+      "<span class='v' style='color:var(--acc);font-size:20px;font-weight:700' id='ai-v-"+i+"'></span>"+
+      "<span class='hint mono' id='ai-r-"+i+"'></span></div>"+
+      "<div class='grid2' style='margin-top:10px'>"+
+      "<div class='field'><label>Режим входа</label><select id='ai-mode-"+i+"'>"+
+        "<option value='disabled'>Отключён</option><option value='voltage'>0-5В (напряжение)</option>"+
+        "<option value='current'>4-20мА (токовая петля)</option><option value='resistance'>Потенциометр (кОм)</option></select></div>"+
+      "<div class='field'><label>Живое значение / авария</label><div id='ai-f-"+i+"' style='padding-top:8px'></div></div>"+
+      "</div>"+
+      "<div class='grid3'>"+
+      "<div class='field'><label>Нижняя точка, инж. ед.</label><input type='number' step='0.01' id='ai-lo-"+i+"' placeholder='напр. 0'></div>"+
+      "<div class='field'><label>Верхняя точка, инж. ед.</label><input type='number' step='0.01' id='ai-hi-"+i+"' placeholder='напр. 5'></div>"+
+      "<div class='field'><label>Калибровка (raw мВ → инж.)</label><div class='hint mono' id='ai-cal-"+i+"'></div></div>"+
+      "</div>"+
+      "<div class='actions'><button class='btn sm' id='ai-clo-"+i+"'>Захватить низ</button>"+
+      "<button class='btn sm' id='ai-chi-"+i+"'>Захватить верх</button></div>"+
+      "<div style='border-top:1px solid var(--line);margin-top:12px;padding-top:10px'>"+
+      "<div class='grid2'>"+
+      "<div class='field'><label class='chk'><input type='checkbox' id='ai-me-"+i+"'> Вести канал диммера за входом</label></div>"+
+      "<div class='field'><label>Канал диммера</label><select id='ai-mc-"+i+"'><option value='0'>A</option><option value='1'>B</option><option value='2'>C</option><option value='3'>D</option></select></div>"+
+      "<div class='field'><label>0% = значение</label><input type='number' step='0.01' id='ai-min-"+i+"'></div>"+
+      "<div class='field'><label>100% = значение</label><input type='number' step='0.01' id='ai-max-"+i+"'></div>"+
+      "<div class='field'><label>&nbsp;</label><label class='chk'><input type='checkbox' id='ai-inv-"+i+"'> Инверсная шкала</label></div>"+
+      "</div>"+
+      "<div class='actions'><button class='btn pri sm' id='ai-save-"+i+"'>Сохранить</button>"+
+      "<button class='btn dan sm' id='ai-rst-"+i+"'>Сбросить канал</button></div></div>";
+    box.appendChild(card);
+    var sel = $('ai-mode-'+i); sel.value = c.mode;
+    sel.onchange = function(){ saveAi(i); };
+    $('ai-lo-'+i).value = c.cal.eng_low;
+    $('ai-hi-'+i).value = c.cal.eng_high;
+    $('ai-me-'+i).checked = c.map.enabled;
+    $('ai-mc-'+i).value = c.map.channel;
+    $('ai-inv-'+i).checked = c.map.invert;
+    $('ai-min-'+i).value = c.map.min;
+    $('ai-max-'+i).value = c.map.max;
+    $('ai-save-'+i).onclick = function(){ saveAi(i); };
+    $('ai-rst-'+i).onclick = function(){
+      api('/api/analog',{method:'POST',body:JSON.stringify({channel:i,reset:true})})
+        .then(function(){ toast('AIN'+(i+1)+': заводские настройки'); loadAi(); })
+        .catch(function(e){ toast(e.message,true); });
+    };
+    $('ai-clo-'+i).onclick = function(){ calAi(i, false); };
+    $('ai-chi-'+i).onclick = function(){ calAi(i, true); };
+  });
+  $('ai-reset-all').onclick = function(){
+    api('/api/analog',{method:'POST',body:JSON.stringify({reset:true})})
+      .then(function(){ toast('Все входы: заводские настройки'); loadAi(); })
+      .catch(function(e){ toast(e.message,true); });
+  };
+}
+function aiFill(i, c){
+  var m = $('ai-mode-'+i); if (m) m.value = c.mode;
+  var badge = c.fault !== 'none' ? "<span class='badge b-err'>"+FAULTS[c.fault]+"</span>" : '';
+  var f = $('ai-f-'+i); if (f) f.innerHTML = "<b class='mono'>"+c.value.toFixed(2)+" "+esc(c.unit)+"</b> "+badge;
+  var r = $('ai-r-'+i); if (r) r.textContent = (c.raw_mv|0)+' мВ';
+  var cl = $('ai-cal-'+i);
+  if (cl) cl.textContent = (c.cal.raw_low|0)+' → '+c.cal.eng_low+' / '+(c.cal.raw_high|0)+' → '+c.cal.eng_high;
+  var mm = $('ai-m-'+i); if (mm) mm.textContent = modeName(c.mode);
+}
+function refreshAiVals(){
+  api('/api/analog').then(function(d){ d.channels.forEach(function(c,i){ aiFill(i, c); }); }).catch(function(){});
+}
+function saveAi(i){
+  var body = {
+    channel: i,
+    mode: $('ai-mode-'+i).value,
+    cal: { eng_low: parseFloat($('ai-lo-'+i).value)||0, eng_high: parseFloat($('ai-hi-'+i).value)||0 },
+    map: {
+      enabled: $('ai-me-'+i).checked,
+      channel: parseInt($('ai-mc-'+i).value, 10),
+      invert: $('ai-inv-'+i).checked,
+      min: parseFloat($('ai-min-'+i).value)||0,
+      max: parseFloat($('ai-max-'+i).value)||0
+    }
+  };
+  api('/api/analog',{method:'POST',body:JSON.stringify(body)})
+    .then(function(){ toast('AIN'+(i+1)+': сохранено'); refreshAiVals(); })
+    .catch(function(e){ toast(e.message, true); });
+}
+function calAi(i, high){
+  var inp = high ? $('ai-hi-'+i) : $('ai-lo-'+i);
+  var body = { channel:i, point: high ? 'high' : 'low' };
+  var v = parseFloat(inp.value);
+  if (!isNaN(v)) body.eng_value = v;
+  api('/api/analog/calibrate',{method:'POST',body:JSON.stringify(body)})
+    .then(function(){ toast('AIN'+(i+1)+': точка '+(high?'верх':'низ')+' захвачена'); refreshAiVals(); })
+    .catch(function(e){ toast(e.message, true); });
+}
+
+/* ---------- конфиг кнопок ---------- */
+var EV = ['click1','click2','click3','long'];
+var EVN = {click1:'1 клик', click2:'2 клика', click3:'3 клика', long:'Удержание'};
+var ACT = [['none','Ничего'],['toggle','Вкл/Выкл'],['on','Включить'],['off','Выключить'],['dim','Диммирование'],['brightness_set','Яркость =']];
+var tBtns = null;
+function loadBtns(){
+  api('/api/buttons').then(function(d){ buildBtnCards(d); tBtns = setInterval(refreshBtnsDots, 2000); refreshBtnsDots(); })
+    .catch(function(e){ $('btn-cards').innerHTML = "<div class='empty'>"+esc(e.message)+"</div>"; });
+}
+function offBtns(){ clearInterval(tBtns); tBtns = null; }
+function buildBtnCards(d){
+  var box = $('btn-cards'); box.innerHTML='';
+  var wrap = el('div','tblwrap');
+  var t = el('table','tbl');
+  t.innerHTML = "<tr><th>Кнопка</th><th>Событие</th><th>Действие</th><th>Канал</th><th>Яркость, %</th></tr>";
+  d.buttons.forEach(function(b){
+    EV.forEach(function(ev,ei){
+      var a = b.actions[ev];
+      var tr = el('tr');
+      if (ei === 0){
+        var td = el('td');
+        td.rowSpan = 4;
+        td.innerHTML = "<b>BTN"+(b.index+1)+"</b><div class='hint' id='bd-"+b.index+"'></div>";
+        tr.appendChild(td);
+      }
+      var td1 = el('td','', "<span class='evhead'>"+EVN[ev]+"</span>");
+      var td2 = el('td'), td3 = el('td'), td4 = el('td');
+      var sAct = el('select'); ACT.forEach(function(x){ var o=el('option','',x[1]); o.value=x[0]; if(x[0]===a.action) o.selected=true; sAct.appendChild(o); });
+      var sCh = el('select'); CH.forEach(function(n,ci){ var o=el('option','',n); o.value=ci; if(ci===a.channel) o.selected=true; sCh.appendChild(o); });
+      var iBr = el('input'); iBr.type='number'; iBr.min=0; iBr.max=100; iBr.value=a.brightness;
+      td2.appendChild(sAct); td3.appendChild(sCh); td4.appendChild(iBr);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
+      var send = function(){
+        var body = { button:b.index, event:ev, action:sAct.value, channel:parseInt(sCh.value,10), brightness:parseInt(iBr.value,10)||0 };
+        api('/api/buttons',{method:'POST',body:JSON.stringify(body)})
+          .then(function(){ toast('BTN'+(b.index+1)+' '+EVN[ev]+': сохранено'); })
+          .catch(function(e){ toast(e.message,true); });
+      };
+      sAct.onchange = send; sCh.onchange = send; iBr.onchange = send;
+      t.appendChild(tr);
+    });
+  });
+  wrap.appendChild(t);
+  box.appendChild(wrap);
+  $('btn-reset').onclick = function(){
+    api('/api/buttons/reset',{method:'POST'})
+      .then(function(){ toast('Заводские назначения восстановлены'); loadBtns(); })
+      .catch(function(e){ toast(e.message,true); });
+  };
+}
+function refreshBtnsDots(){
+  api('/api/buttons').then(function(d){
+    d.buttons.forEach(function(b){
+      var n = $('bd-'+b.index);
+      if (n) n.innerHTML = (b.pressed ? "<span class='badge b-ok'>нажата</span>" : '') +
+        (b.last_event ? " <span class='hint'>"+esc(b.last_event)+"</span>" : '');
+    });
+  }).catch(function(){});
+}
+
+/* ---------- автоматика ---------- */
+function loadAut(){
+  api('/api/automation').then(function(d){ state.aut = d; renderAut(); }).catch(function(e){
+    $('aut-list').innerHTML = "<div class='empty'>"+esc(e.message)+"</div>";
+  });
+}
+var tAut = null;
+function pollAut(){ tAut = setInterval(function(){ api('/api/automation').then(function(d){ state.aut=d; renderAut(); }).catch(function(){}); }, 4000); }
+function offAut(){ clearInterval(tAut); tAut = null; }
+function condText(r){
+  var ain = 'AIN'+(r.input_channel+1), out = 'канал '+CH[r.output_channel];
+  var act = {0:'ВКЛ',1:'ВЫКЛ',2:'яркость '+r.brightness+'%'}[r.action] || r.action;
+  var c;
+  if (r.condition_type === 0) c = ain+' в ['+r.min_value+' .. '+r.max_value+']';
+  else if (r.condition_type === 1) c = ain+' > '+r.min_value;
+  else if (r.condition_type === 2) c = ain+' < '+r.min_value;
+  else c = ain+' = '+r.min_value+' (±'+r.hysteresis+')';
+  return c + ' → ' + out + ' ' + act + (r.off_delay ? (', выкл через '+r.off_delay+' с') : '');
+}
+function renderAut(){
+  var box = $('aut-list'); box.innerHTML='';
+  if (!state.aut.rules.length){ box.innerHTML = "<div class='card empty'>Правил нет. Нажмите «Добавить правило».</div>"; return; }
+  state.aut.rules.forEach(function(r){
+    var c = el('div','card');
+    c.innerHTML = "<div class='rule'>"+
+      "<label class='switch'><input type='checkbox' id='ae-"+r.id+"'"+(r.enabled?' checked':'')+"'><i></i></label>"+
+      "<div class='desc'><b>"+esc(r.name || ('Правило '+r.id))+"</b>"+
+      "<div class='hint'>"+condText(r)+"</div></div>"+
+      (r.condition_met ? "<span class='badge b-ok'>условие</span>" : "<span class='badge b-mut'>ждёт</span>")+
+      (r.output_active ? "<span class='badge b-ok'>выход ВКЛ</span>" : "")+
+      "<button class='btn sm' id='aedit-"+r.id+"'>Изменить</button>"+
+      "<button class='btn dan sm' id='adel-"+r.id+"'>Удалить</button></div>";
+    box.appendChild(c);
+    $('ae-'+r.id).onchange = function(){
+      r.enabled = $('ae-'+r.id).checked; saveRule(r, false);
+    };
+    $('aedit-'+r.id).onclick = function(){ openRuleForm(r); };
+    $('adel-'+r.id).onclick = function(){
+      api('/api/automation/delete?id='+r.id,{method:'DELETE'})
+        .then(function(){ toast('Правило удалено'); loadAut(); })
+        .catch(function(e){ toast(e.message,true); });
+    };
+  });
+}
+function openRuleForm(r){
+  var isNew = !r; r = r || {};
+  var m = $('modal'); m.className = 'modal show';
+  var card = $('modal-card');
+  card.innerHTML =
+    "<h2 style='margin-top:0'>"+(isNew?'Новое правило':'Изменение правила')+"</h2>"+
+    "<div class='grid2'>"+
+    "<div class='field'><label>Название</label><input type='text' id='f-name' maxlength='31' value='"+esc(r.name||'')+"'></div>"+
+    "<div class='field'><label>&nbsp;</label><label class='chk'><input type='checkbox' id='f-en'"+(r.enabled?' checked':'')+"> Включено</label></div>"+
+    "<div class='field'><label>Вход</label><select id='f-in'>"+[0,1,2,3].map(function(i){return "<option value='"+i+"'"+(r.input_channel===i?' selected':'')+">AIN"+(i+1)+"</option>";}).join('')+"</select></div>"+
+    "<div class='field'><label>Условие</label><select id='f-cond'>"+
+      "<option value='0'"+(r.condition_type===0?' selected':'')+">Диапазон</option>"+
+      "<option value='1'"+(r.condition_type===1?' selected':'')+">Больше</option>"+
+      "<option value='2'"+(r.condition_type===2?' selected':'')+">Меньше</option>"+
+      "<option value='3'"+(r.condition_type===3?' selected':'')+">Равно</option></select></div>"+
+    "<div class='field'><label>Порог min / значение</label><input type='number' step='0.01' id='f-min' value='"+(r.min_value!==undefined?r.min_value:0)+"'></div>"+
+    "<div class='field'><label>Порог max (для диапазона)</label><input type='number' step='0.01' id='f-max' value='"+(r.max_value!==undefined?r.max_value:0)+"'></div>"+
+    "<div class='field'><label>Гистерезис</label><input type='number' step='0.01' id='f-hys' value='"+(r.hysteresis!==undefined?r.hysteresis:0.2)+"'></div>"+
+    "<div class='field'><label>Канал выхода</label><select id='f-out'>"+[0,1,2,3].map(function(i){return "<option value='"+i+"'"+(r.output_channel===i?' selected':'')+">"+CH[i]+"</option>";}).join('')+"</select></div>"+
+    "<div class='field'><label>Действие</label><select id='f-act'>"+
+      "<option value='0'"+(r.action===0?' selected':'')+">Включить</option>"+
+      "<option value='1'"+(r.action===1?' selected':'')+">Выключить</option>"+
+      "<option value='2'"+(r.action===2?' selected':'')+">Установить яркость</option></select></div>"+
+    "<div class='field'><label>Яркость, %</label><input type='number' min='0' max='100' id='f-br' value='"+(r.brightness!==undefined?r.brightness:100)+"'></div>"+
+    "<div class='field'><label>Задержка выключения, с</label><input type='number' min='0' max='65535' id='f-off' value='"+(r.off_delay!==undefined?r.off_delay:0)+"'></div>"+
+    "<div class='field'><label>&nbsp;</label><label class='chk'><input type='checkbox' id='f-res'"+(r.resume_state?' checked':'')+"> Восстанавливать состояние</label></div>"+
+    "</div>"+
+    "<div class='actions'><button class='btn pri' id='f-save'>Сохранить</button><button class='btn' id='f-cancel'>Отмена</button></div>";
+  $('f-cancel').onclick = function(){ m.className='modal'; };
+  $('f-save').onclick = function(){
+    var rule = {
+      id: isNew ? -1 : r.id,
+      name: $('f-name').value,
+      enabled: $('f-en').checked,
+      resume_state: $('f-res').checked,
+      sensor_type: 0,
+      input_channel: parseInt($('f-in').value,10),
+      condition_type: parseInt($('f-cond').value,10),
+      min_value: parseFloat($('f-min').value)||0,
+      max_value: parseFloat($('f-max').value)||0,
+      hysteresis: parseFloat($('f-hys').value)||0,
+      output_channel: parseInt($('f-out').value,10),
+      action: parseInt($('f-act').value,10),
+      brightness: parseInt($('f-br').value,10)||0,
+      off_delay: parseInt($('f-off').value,10)||0
+    };
+    saveRule(rule, true);
+  };
+}
+$('modal').addEventListener('click', function(e){ if (e.target === $('modal')) $('modal').className='modal'; });
+function saveRule(rule, close){
+  api('/api/automation',{method:'POST',body:JSON.stringify(rule)})
+    .then(function(){
+      toast('Правило сохранено');
+      if (close) $('modal').className='modal';
+      loadAut();
+    })
+    .catch(function(e){ toast(e.message, true); });
+}
+$('aut-add').onclick = function(){ openRuleForm(null); };
+
+/* ---------- настройки ---------- */
+function loadSet(){
+  api('/api/mqtt').then(function(s){
+    $('m-en').checked = s.enabled;
+    $('m-host').value = s.host;
+    $('m-port').value = s.port;
+    $('m-user').value = s.user;
+    $('m-pass').value = s.pass;
+    $('m-name').value = s.device_name;
+  }).catch(function(e){ toast('MQTT настройки: '+e.message, true); });
+  api('/api/rs485/status').then(function(d){
+    $('r-mode').value = d.mode;
+    $('r-baud').value = String(d.baud);
+    $('r-addr').value = d.addr;
+    $('r-timeout').value = d.timeout;
+    $('r-stat').textContent = 'Кадров: '+d.frames+', ошибок: '+d.errors;
+  }).catch(function(){});
+  updSystem();
+}
+function updSystem(){
+  api('/api/status').then(function(d){
+    state.status = d;
+    updChips(d);
+    $('s-up').textContent = uptimeStr(d.uptime || 0);
+    $('s-heap').textContent = Math.round((d.heap||0)/1024) + ' КБ';
+    $('s-ip').textContent = d.ip || '—';
+  }).catch(function(){});
+}
+$('f-mqtt').addEventListener('submit', function(e){
+  e.preventDefault();
+  var q = new URLSearchParams();
+  if ($('m-en').checked) q.append('mqtt_enabled','on');
+  q.append('mqtt_host', $('m-host').value);
+  q.append('mqtt_port', $('m-port').value);
+  q.append('mqtt_user', $('m-user').value);
+  q.append('mqtt_pass', $('m-pass').value);
+  q.append('device_name', $('m-name').value);
+  api('/settings',{method:'POST',body:q})
+    .then(function(){ toast('Настройки MQTT сохранены, клиент перезапускается'); setTimeout(updSystem, 2500); })
+    .catch(function(e2){ toast(e2.message, true); });
+});
+$('f-wifi').addEventListener('submit', function(e){
+  e.preventDefault();
+  var q = new URLSearchParams();
+  q.append('ssid', $('w-ssid').value);
+  q.append('pass', $('w-pass').value);
+  api('/setup',{method:'POST',body:q})
+    .then(function(){ toast('Wi-Fi сохранён. Контроллер подключается — IP может измениться'); })
+    .catch(function(e2){ toast(e2.message, true); });
+});
+$('f-rs485').addEventListener('submit', function(e){
+  e.preventDefault();
+  var q = new URLSearchParams();
+  q.append('mode', $('r-mode').value);
+  q.append('baud', $('r-baud').value);
+  q.append('addr', $('r-addr').value);
+  q.append('timeout', $('r-timeout').value);
+  api('/rs485',{method:'POST',body:q})
+    .then(function(){ toast('Настройки RS485 применены'); loadSet(); })
+    .catch(function(e2){ toast(e2.message, true); });
+});
+$('s-reboot').onclick = function(){
+  if (!confirm('Перезагрузить контроллер?')) return;
+  api('/api/system/reboot',{method:'POST'})
+    .then(function(){ toast('Перезагрузка...'); })
+    .catch(function(e){ toast(e.message, true); });
+};
+
+/* ---------- общий цикл ---------- */
+function pollTick(){
+  var act = TABS.filter(function(t){ return $('sec-'+t.id).className === 'act'; })[0];
+  if (!act) return;
+  if (act.id === 'ch') pollCh();
+  if (act.id === 'set') updSystem();
+}
+buildChannels();
+setInterval(pollTick, 1000);
+/* переход по закладкам/смене якоря без перезагрузки страницы */
+window.addEventListener('hashchange', function(){
+  var idx = TABS.map(function(t){ return t.hash; }).indexOf(location.hash);
+  if (idx >= 0) showTab(idx);
+});
+(function init(){
+  var h = location.hash || '#channels';
+  var idx = TABS.map(function(t){ return t.hash; }).indexOf(h);
+  showTab(idx >= 0 ? idx : 0);
+  updSystem();
+})();
+</script>
+</body>
+</html>
