@@ -23,6 +23,8 @@
 #include "mqtt_manager.h"
 #include "automation.h"
 #include "rs485_manager.h"
+#include "channel_manager.h"   // <-- ЭТАП 2: единый менеджер каналов
+#include "button_manager.h"    // <-- ЭТАП 2: кнопки/входы
 
 static const char *TAG = "DM4_MAIN";
 
@@ -82,21 +84,20 @@ static void update_status_from_hardware(void)
         eth_ip[sizeof(eth_ip) - 1] = '\0';
     }
 
-    oled_show_ip(wifi_ip, eth_ip);
+    // Экран IP рисуем только когда channel manager не показывает экран
+    // яркости (3 с после последнего изменения). Внутри oled_show_ip есть
+    // защита от повторной перерисовки без изменения IP.
+    if (!channel_manager_oled_busy()) {
+        oled_show_ip(wifi_ip, eth_ip);
+    }
 
     g_dm4_status.analog_inputs[0] = ads1115_read_voltage(I2C_NUM_0, ADS1115_CHANNEL_0);
     g_dm4_status.analog_inputs[1] = ads1115_read_voltage(I2C_NUM_0, ADS1115_CHANNEL_1);
     g_dm4_status.analog_inputs[2] = ads1115_read_voltage(I2C_NUM_0, ADS1115_CHANNEL_2);
     g_dm4_status.analog_inputs[3] = ads1115_read_voltage(I2C_NUM_0, ADS1115_CHANNEL_3);
 
-    // PCF8574: читаем все 4 входа ОДНОЙ транзакцией
-    // (раньше было 4 отдельных чтения — вчетверо дольше держали шину)
-    uint8_t pcf = pcf8574_read_all(I2C_NUM_0);
-    // Входы сухие контакты через оптрон: активный уровень — 0
-    g_dm4_status.button_state[0] = ((pcf & 0x01) == 0);
-    g_dm4_status.button_state[1] = ((pcf & 0x02) == 0);
-    g_dm4_status.button_state[2] = ((pcf & 0x04) == 0);
-    g_dm4_status.button_state[3] = ((pcf & 0x08) == 0);
+    // PCF8574 (кнопки/входы) опрашивается задачей button_manager (10 мс),
+    // она же обновляет g_dm4_status.button_state — здесь читать не нужно.
 }
 
 static void status_update_task(void *pv)
@@ -157,9 +158,19 @@ void app_main(void)
     pcf8574_init(I2C_NUM_0);
     ads1115_init(I2C_NUM_0);
 
-    // Инициализация автоматизации
+    // ЭТАП 2: единый менеджер каналов — ДО automation_init,
+    // правила автоматизации сразу идут через него
+    channel_manager_set_status_ptr(&g_dm4_status);
+    channel_manager_init();
+
+    // Инициализация автоматизации (правила через channel_manager)
     automation_set_status_ptr(&g_dm4_status);
     automation_init();
+
+    // ЭТАП 2: кнопки/входы — опрос PCF8574, клики/двойные/удержание.
+    // Действия по умолчанию: click1 = toggle своего канала,
+    // удержание = диммирование своего канала. Конфиг в NVS.
+    button_manager_init(&g_dm4_status);
 
     // Инициализация RS485
     rs485_set_status_ptr(&g_dm4_status);
