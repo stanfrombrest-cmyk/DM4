@@ -319,7 +319,7 @@ static const char* AUTOMATION_PAGE =
 "    const output = rule.output_active ? 'АКТИВЕН' : 'ВЫКЛ';"
 ""
 "    card.innerHTML = `"
-"        <div class='rule-header' onclick='toggleCard(${isNew ? "\"'new'\"" : rule.id})'>"
+"        <div class='rule-header' onclick='toggleCard(${isNew ? \"'new'\" : rule.id})'>"
 "            <span class='rule-name'>${rule.name || 'Без названия'}</span>"
 "            <span>${rule.enabled ? '🟢' : '⚪'}</span>"
 "        </div>"
